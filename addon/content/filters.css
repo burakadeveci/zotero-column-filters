@@ -1,0 +1,137 @@
+/* Panel */
+#__addonRef__-panel .cf-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  padding: 8px;
+}
+
+#__addonRef__-panel .cf-search {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#__addonRef__-panel .cf-modes,
+#__addonRef__-panel .cf-range {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#__addonRef__-panel .cf-mode,
+#__addonRef__-panel .cf-range-edge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#__addonRef__-panel .cf-range-edge input {
+  margin-inline-start: auto;
+}
+
+#__addonRef__-panel .cf-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#__addonRef__-panel .cf-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+#__addonRef__-panel .cf-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+#__addonRef__-panel .cf-row:hover {
+  background-color: var(--fill-quinary);
+}
+
+#__addonRef__-panel .cf-row input {
+  margin: 0;
+  flex: none;
+}
+
+#__addonRef__-panel .cf-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#__addonRef__-panel .cf-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#__addonRef__-panel .cf-empty {
+  font-style: italic;
+}
+
+#__addonRef__-panel .cf-count,
+#__addonRef__-panel .cf-message,
+#__addonRef__-panel .cf-footer {
+  color: var(--fill-secondary);
+}
+
+#__addonRef__-panel .cf-message {
+  padding: 4px;
+}
+
+#__addonRef__-panel .cf-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+/* Header button. Order: [label][sort arrow][filter]; the cell is a flex row. */
+.virtualized-table-header .cell > .sort-indicator {
+  order: 1;
+}
+
+.virtualized-table-header .cell > .cf-header-button {
+  order: 2;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: 2px;
+  border-radius: 3px;
+  background: url("chrome://zotero/skin/16/universal/filter.svg") center / 10px
+    no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+  /* Hidden (but keeping its space, so labels don't jump) until the header is
+     hovered or the column is filtered. Hidden elements don't take clicks. */
+  visibility: hidden;
+}
+
+/* [open]: the panel is anchored to the icon and Firefox closes a panel whose
+   anchor becomes invisible, so the icon must not disappear when the mouse
+   leaves the header on its way into the panel. */
+.virtualized-table-header:hover .cell > .cf-header-button,
+.virtualized-table-header .cell > .cf-header-button[active],
+.virtualized-table-header .cell > .cf-header-button[open] {
+  visibility: visible;
+}
+
+.virtualized-table-header .cell > .cf-header-button:hover,
+.virtualized-table-header .cell > .cf-header-button[open] {
+  background-color: var(--fill-quinary);
+}
+
+.virtualized-table-header .cell > .cf-header-button[active] {
+  fill: var(--accent-blue);
+  background-color: var(--fill-quinary);
+}
