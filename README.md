@@ -11,7 +11,7 @@ Excel-style filters in the column headers of the Zotero items list.
 - **Date columns** (Date, Date Added, Date Modified, Accessed, Last Read): a
   from/to range or a quick preset. A date with only a year (e.g. "2019")
   counts as the whole year.
-- **Tags column** of the [Tags Column](../zotero-tags-column) plugin, if
+- **Tags column** of the [Tags Column](https://github.com/burakadeveci/zotero-tags-column) plugin, if
   installed: items with **all** ticked tags, or **any** of them.
 - Filters on different columns combine (an item must pass all of them). A
   column's list only offers values left by the other filters.
