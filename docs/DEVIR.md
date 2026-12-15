@@ -54,7 +54,9 @@ konmadı.
    13 test geçmişti; 0.1.1'den sonra tam bir koşu yapılıp yapılmadığı kayıtlı
    değil. Bu hata kodun değil, test ortamının sorunu olabilir. Scaffold
    "Skip to install deps due to version not 24.04" uyarısı da veriyor. Kardeş
-   deponun testleri aynı ortamda geçiyor, ama onlar görünüm değiştirmiyor.
+   deponun testleri aynı ortamda geçiyor, ama onlar yalnızca kütüphane
+   görünümünü seçiyor, koleksiyona geçmiyor ve `collectionTreeRow`'u
+   beklemiyor.
    Henüz incelenmedi.
 3. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra çalışmaya
    başladı. Kullanıcı istemezse kapatılabilir. PR'ları sormadan birleştirme.
