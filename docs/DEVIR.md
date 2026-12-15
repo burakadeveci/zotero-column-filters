@@ -6,17 +6,17 @@ açıklamalarda.
 
 ## Durum
 
-| Konu                      | Durum                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| Sürüm                     | 0.1.1 (`package.json`)                                                         |
-| ID                        | `column-filters@burakadeveci.github.io`                                        |
-| Test edilen Zotero        | 9.0.6, Windows. Zotero 7 ve 8 bildirilmiş ama hiç test edilmedi.               |
-| Testler                   | 14 test (`test/*.test.ts`), gerçek bir Zotero içinde koşar                     |
-| Kullanıcının Zotero'sunda | **Kurulu değil.** 0.1.1 düzeltmesini kullanıcı kendi Zotero'sunda görmedi.     |
-| Yayın                     | Yok. Hiç tag ya da release atılmadı; `update_url` derlemede doldurulur.        |
-| Depo                      | GitHub'da **gizli**: `burakadeveci/zotero-column-filters`                      |
-| CI                        | Lint ve build geçiyor, **test kırmızı** (aşağıda, açık iş 2)                   |
-| Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.0 |
+| Konu                      | Durum                                                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sürüm                     | 0.1.1 (`package.json`)                                                                                                                             |
+| ID                        | `column-filters@burakadeveci.github.io`                                                                                                            |
+| Test edilen Zotero        | Yerelde 9.0.6 (Windows). Makinedeki Zotero artık **10.0.8**; 10'da hiç denenmedi.                                                                  |
+| Testler                   | 14 test (`test/*.test.ts`), gerçek bir Zotero içinde koşar                                                                                         |
+| Kullanıcının Zotero'sunda | **Kurulu değil.** 0.1.1 düzeltmesini kullanıcı kendi Zotero'sunda görmedi. Manifest `strict_max_version: "9.*"`, yani Zotero 10 bu haliyle kurmaz. |
+| Yayın                     | Yok. Hiç tag ya da release atılmadı; `update_url` derlemede doldurulur.                                                                            |
+| Depo                      | GitHub'da **gizli**: `burakadeveci/zotero-column-filters`                                                                                          |
+| CI                        | Lint ve build geçiyor, **test kırmızı** (aşağıda, açık iş 2)                                                                                       |
+| Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.0                                                                     |
 
 ## Geçmiş
 
@@ -41,27 +41,31 @@ konmadı.
 
 ## Açık işler
 
-1. Temiz bir `npm run build` al, `.xpi`'yi kullanıcının Zotero'suna kurdur ve
-   0.1.1 düzeltmesini onaylat. Klasördeki eski `.xpi` bir test derlemesi
-   olabilir.
-2. **CI'da test kırmızı** (15.12.2026, Ubuntu 26.04 üzerinde scaffold'un
-   indirdiği Zotero). İlk testin `afterEach` kancası koleksiyon görünümüne
-   geçerken zaman aşımına uğruyor:
-   `Timed out waiting for view C1 row=undefined`. `selectCollection` sonrasında
-   `itemsView.collectionTreeRow` hiç dolmuyor, eklentinin günlüğünde de
-   `refresh row=undefined` görünüyor. Kanca hata verince suite'in kalan 11 testi
-   koşmuyor; sonuç 3 geçti, 1 kaldı. 17.09'da yerelde (Windows, Zotero 9.0.6, sürüm 0.1.0)
-   13 test geçmişti; 0.1.1'den sonra tam bir koşu yapılıp yapılmadığı kayıtlı
-   değil. Bu hata kodun değil, test ortamının sorunu olabilir. Scaffold
-   "Skip to install deps due to version not 24.04" uyarısı da veriyor. Kardeş
-   deponun testleri aynı ortamda geçiyor, ama onlar yalnızca kütüphane
-   görünümünü seçiyor, koleksiyona geçmiyor ve `collectionTreeRow`'u
-   beklemiyor.
-   Henüz incelenmedi.
-3. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra çalışmaya
+1. **Zotero 10 uyumu (öncelikli, büyük olasılıkla kod değişikliği gerekir).**
+   Kullanıcının Zotero'su 10.0.8. Eklenti iç yapılara bağlı olduğu için
+   `zoteroInternals.ts` ve `headerButtons.ts` dosyalarındaki her varsayımı
+   Zotero 10'un `omni.ja` kaynağından yeniden doğrula, sonra
+   `strict_max_version` değerini yükselt. Açık iş 2'deki CI hatası aynı
+   sorunun belirtisi olabilir.
+2. **CI'da test kırmızı** (16.12.2026). CI, scaffold'un Linux'ta indirdiği
+   Zotero **beta** kanalında koşuyor (`channel=beta`; sürüm numarası logda
+   yok). Eklenti yükleniyor, başlangıç testi geçiyor. Ama eklentinin
+   günlüğündeki her `refresh` kaydında `row=undefined` görünüyor; eklenti
+   `getCurrentRow()` içinde `itemsView.collectionTreeRow` okuyor. İlk testin
+   `afterEach` kancası koleksiyona geçerken de aynı alanı bekliyor ve zaman
+   aşımına uğruyor: `Timed out waiting for view C1 row=undefined`. Kanca hata
+   verince suite'in kalan 11 testi koşmuyor; sonuç 3 geçti, 1 kaldı.
+   Olası açıklama: o Zotero derlemesinde `collectionTreeRow` artık yok ya da
+   başka bir yerde. Bu durumda eklenti orada hiç süzmüyor olabilir. Kardeş
+   depo aynı ortamda geçiyor, ama o bu alanı kullanmıyor. 17.09'da yerelde
+   (Windows, Zotero 9.0.6, sürüm 0.1.0) 13 test geçmişti. Henüz incelenmedi.
+3. Zotero 10 uyumu sağlandıktan sonra temiz bir `npm run build` al, `.xpi`'yi
+   kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini onaylat. Klasördeki
+   eski `.xpi` bir test derlemesi olabilir ve 9.x ile sınırlı.
+4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra çalışmaya
    başladı. Kullanıcı istemezse kapatılabilir. PR'ları sormadan birleştirme.
-4. Zotero 7/8 testi ya da `strict_min_version` değerini yükseltme kararı.
-5. Yayın istenirse önce depo herkese açık olmalı. Gizli depoda `update.json`
+5. Zotero 7/8 testi ya da `strict_min_version` değerini yükseltme kararı.
+6. Yayın istenirse önce depo herkese açık olmalı. Gizli depoda `update.json`
    indirilemez. `release.yml` yalnızca `v*` tag'iyle tetiklenir.
 
 ## Yeni makinede kurulum

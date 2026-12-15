@@ -30,8 +30,9 @@ ve yeni makinede kurulum için: [docs/DEVIR.md](docs/DEVIR.md).
 - `test:once`, `.scaffold/build` klasörünü test derlemesiyle ezer. Kullanıcıya
   `.xpi` vermeden önce `npm run build` çalıştır.
 - Zotero'nun iç API'sini tahmin etme, kaynaktan doğrula:
-  `%LOCALAPPDATA%\Zotero\app\omni.ja` bir zip dosyasıdır. Notlardaki sürüm
-  Zotero 9.0.6'dır (Firefox 140 ESR).
+  `%LOCALAPPDATA%\Zotero\app\omni.ja` bir zip dosyasıdır. Koddaki "Verified
+  against" notları Zotero 9.0.6'ya (Firefox 140 ESR) göre yazıldı. Makinedeki
+  Zotero 16.12.2026'da **10.0.8** idi; bkz. `docs/DEVIR.md`.
 - Windows PowerShell 5.1'de `Get-Content -Raw | Set-Content -Encoding utf8`
   UTF-8 dosyaları bozuyor (Türkçe karakterler ve BOM). Dosyaları düzenleyici
   araçla ya da Python ile düzenle.
