@@ -59,11 +59,16 @@ konmadı.
    başka bir yerde. Bu durumda eklenti orada hiç süzmüyor olabilir. Kardeş
    depo aynı ortamda geçiyor, ama o bu alanı kullanmıyor. 17.09'da yerelde
    (Windows, Zotero 9.0.6, sürüm 0.1.0) 13 test geçmişti. Henüz incelenmedi.
-3. Zotero 10 uyumu sağlandıktan sonra temiz bir `npm run build` al, `.xpi`'yi
+3. Zotero 10 uyumu sağlandıktan sonra `npm run build` al, `.xpi`'yi
    kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini onaylat. Klasördeki
-   eski `.xpi` bir test derlemesi olabilir ve 9.x ile sınırlı.
-4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra çalışmaya
-   başladı. Kullanıcı istemezse kapatılabilir. PR'ları sormadan birleştirme.
+   `.scaffold/build/column-filters.xpi` 16.12.2026'da production modda yeniden
+   derlendi ve `tsc` temiz geçti, ama hâlâ `9.*` ile sınırlı.
+4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
+   (16.12.2026). Bunların çoğu major sürüm atlaması: TypeScript 7, Mocha 12,
+   `@types/node` 26, `zotero-plugin-toolkit` 5.1.0-beta → 6.0.0; bir de küçük
+   güncellemeler grubu. Hiçbiri birleştirilmedi. Toolkit 6 ile iç yapı kodu
+   kırılabilir. Kullanıcı istemezse Dependabot kapatılabilir. PR'ları sormadan
+   birleştirme.
 5. Zotero 7/8 testi ya da `strict_min_version` değerini yükseltme kararı.
 6. Yayın istenirse önce depo herkese açık olmalı. Gizli depoda `update.json`
    indirilemez. `release.yml` yalnızca `v*` tag'iyle tetiklenir.
