@@ -15,7 +15,7 @@ açıklamalarda.
 | Kullanıcının Zotero'sunda | **Kurulu değil.** 0.1.1 düzeltmesini kullanıcı kendi Zotero'sunda görmedi.     |
 | Yayın                     | Yok. Hiç tag ya da release atılmadı; `update_url` derlemede doldurulur.        |
 | Depo                      | GitHub'da **gizli**: `burakadeveci/zotero-column-filters`                      |
-| CI                        | Her push'ta lint + build + test (`ci.yml`). İlk koşunun sonucu bilinmiyor.     |
+| CI                        | Lint ve build geçiyor, **test kırmızı** (aşağıda, açık iş 2)                   |
 | Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.0 |
 
 ## Geçmiş
@@ -44,9 +44,20 @@ konmadı.
 1. Temiz bir `npm run build` al, `.xpi`'yi kullanıcının Zotero'suna kurdur ve
    0.1.1 düzeltmesini onaylat. Klasördeki eski `.xpi` bir test derlemesi
    olabilir.
-2. İlk CI koşusuna bak. Test job'u Zotero indirir ve ilk kez çalışıyor.
-3. Dependabot (`.github/dependabot.yml`) bağımlılık güncellemeleri için PR
-   açabilir. Kullanıcı istemezse kapatılabilir.
+2. **CI'da test kırmızı** (15.12.2026, Ubuntu 26.04 üzerinde scaffold'un
+   indirdiği Zotero). İlk testin `afterEach` kancası koleksiyon görünümüne
+   geçerken zaman aşımına uğruyor:
+   `Timed out waiting for view C1 row=undefined`. `selectCollection` sonrasında
+   `itemsView.collectionTreeRow` hiç dolmuyor, eklentinin günlüğünde de
+   `refresh row=undefined` görünüyor. Kanca hata verince suite'in kalan 11 testi
+   koşmuyor; sonuç 3 geçti, 1 kaldı. 17.09'da yerelde (Windows, Zotero 9.0.6, sürüm 0.1.0)
+   13 test geçmişti; 0.1.1'den sonra tam bir koşu yapılıp yapılmadığı kayıtlı
+   değil. Bu hata kodun değil, test ortamının sorunu olabilir. Scaffold
+   "Skip to install deps due to version not 24.04" uyarısı da veriyor. Kardeş
+   deponun testleri aynı ortamda geçiyor, ama onlar görünüm değiştirmiyor.
+   Henüz incelenmedi.
+3. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra çalışmaya
+   başladı. Kullanıcı istemezse kapatılabilir. PR'ları sormadan birleştirme.
 4. Zotero 7/8 testi ya da `strict_min_version` değerini yükseltme kararı.
 5. Yayın istenirse önce depo herkese açık olmalı. Gizli depoda `update.json`
    indirilemez. `release.yml` yalnızca `v*` tag'iyle tetiklenir.
