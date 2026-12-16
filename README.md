@@ -1,5 +1,7 @@
 # Column Filters for Zotero
 
+[![CI](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml/badge.svg)](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml)
+
 Excel-style filters in the column headers of the Zotero items list.
 
 ![The filter panel of the Tags column: items with both "biology" and "classic" tags](docs/screenshot.png)
@@ -56,6 +58,48 @@ update breaks the plugin, start there.
 | `addon/locale/*/addon.ftl`       | Strings (en-US, tr-TR)                               |
 | `test/*.test.ts`                 | Tests that run inside a real Zotero                  |
 
+## Design decisions
+
+**Filter the search result in JavaScript, not with search conditions.** The
+plugin wraps `CollectionTreeRow.getSearchResults` and drops items from the
+result list. Adding conditions to Zotero's saved-search engine was the obvious
+alternative, but it cannot express what the columns show: Creator has no
+search condition, the "Last Read" condition never matches and tests
+attachments, and the date and tag conditions also match child items, so a
+paper would pass because of one of its notes. Computing the value in
+JavaScript, per top-level item, matches the column exactly. The cost is a
+dependency on Zotero internals, kept in one file.
+
+**A separate plugin from [Tags Column](https://github.com/burakadeveci/zotero-tags-column).**
+Both started as one project. The column uses Zotero's public column API and is
+unlikely to break; filtering depends on internals and will need fixes after
+some Zotero updates. Keeping them apart lets the stable part stay installed
+and released on its own. The filter still knows the Tags column and offers
+"all ticked tags" or "any ticked tag" for it.
+
+**Detect view changes by wrapping `changeCollectionTreeRows`, not with
+`onRefresh`.** Filters belong to the collection or library being shown. The
+first version listened to the items list's refresh event, but a quick switch
+to another collection and back can skip the intermediate refresh, and the
+filter then stayed on the wrong view. A test reproduced this before the change.
+
+**Zotero 10 only, from 0.2.0.** Zotero 10 can show several collections at once,
+so a view became a list of rows, and the global search cache of Zotero 7–9
+became a cache on each row. Version 0.2.0 targets this structure alone, so the
+fragile code follows one verified layout instead of two.
+
+**Patch Zotero's methods by hand and undo safely.** On shutdown the plugin
+restores the original methods, unless another plugin wrapped them after it;
+then its wrapper stays as a pass-through, so the other plugin keeps working.
+zotero-plugin-toolkit's patch helper was not used because it did not restore
+the originals.
+
+**Keep the filter icon visible while its panel is open.** In 0.1.0 the icon
+was shown only while the header was hovered. Moving the mouse into the panel
+hid the icon, and Firefox closes a panel whose anchor is hidden, so the panel
+vanished. Since 0.1.1 the icon keeps an `open` attribute while the panel is
+open.
+
 ## Development
 
 Built on [zotero-plugin-template](https://github.com/windingwind/zotero-plugin-template).
@@ -77,6 +121,23 @@ Built on [zotero-plugin-template](https://github.com/windingwind/zotero-plugin-t
 | `npm run test:once` | Runs the tests in a throwaway Zotero profile, then exits     |
 | `npm test`          | Same, but stays open and reruns on change                    |
 | `npm run lint:fix`  | Formats and lints                                            |
+
+### How correctness is checked
+
+Every push and pull request runs [CI](.github/workflows/ci.yml):
+
+- **lint**: Prettier and ESLint (`npm run lint:check`)
+- **build**: builds the plugin and type-checks it with `tsc --noEmit`
+- **test**: the tests run inside a real Zotero, not against mocks, because the
+  plugin depends on Zotero internals that mocks would not reflect. They run on
+  Linux against the Zotero release and the beta, and on Windows against the
+  release. The beta run is an early warning: it is how the Zotero 10 change
+  that broke filtering was found.
+
+Bug fixes come with a test that fails without the fix. For example, the
+multi-collection test fails if only the first selected collection is
+filtered, and a style test fails if the tag mode radios lose their native
+look.
 
 Development and test builds keep a small event log in
 `Zotero.ColumnFilters.data.debugLog`; failing tests print its last entries.
