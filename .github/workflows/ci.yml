@@ -34,11 +34,51 @@ jobs:
           name: build-result
           path: .scaffold/build
 
+  # Linux: the scaffold's CI mode (Xvfb). It downloads the Zotero beta; for the
+  # release, download it here and pass its path.
   test:
     runs-on: ubuntu-latest
     needs:
       - build
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [release, beta]
+    name: test (linux, ${{ matrix.channel }})
     steps:
       - name: Setup JS
         uses: zotero-plugin-dev/workflows/setup-js@main
+      - name: Install Zotero release
+        if: matrix.channel == 'release'
+        run: |
+          curl -sL -o "$RUNNER_TEMP/zotero.tar.xz" "https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64"
+          tar -xf "$RUNNER_TEMP/zotero.tar.xz" -C "$RUNNER_TEMP"
+          echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$RUNNER_TEMP/Zotero_linux-x86_64/zotero" >> "$GITHUB_ENV"
       - run: npm run test
+
+  # Windows: the scaffold's CI mode only supports Linux (Xvfb, Linux download),
+  # so run the tests as a local, non-watch run against the Zotero release.
+  test-windows:
+    runs-on: windows-latest
+    needs:
+      - build
+    name: test (windows, release)
+    steps:
+      - name: Setup JS
+        uses: zotero-plugin-dev/workflows/setup-js@main
+      - name: Install Zotero release
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "zotero.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "zotero"
+          Invoke-WebRequest -Uri "https://www.zotero.org/download/client/dl?channel=release&platform=win-x64-zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath $dir
+          $exe = Get-ChildItem $dir -Recurse -Filter zotero.exe | Select-Object -First 1
+          "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Run tests
+        shell: pwsh
+        run: |
+          # Without these the scaffold switches to its Linux-only CI mode
+          Remove-Item Env:GITHUB_ACTIONS -ErrorAction SilentlyContinue
+          Remove-Item Env:CI -ErrorAction SilentlyContinue
+          npm run test:once

@@ -38,6 +38,9 @@ ve yeni makinede kurulum için: [docs/DEVIR.md](docs/DEVIR.md).
   araçla ya da Python ile düzenle.
 - Kabuğun çalışma klasörü depo içindeyken Windows klasörü yeniden adlandırmayı
   "busy" diye reddeder. İş bitince klasörden çık.
+- Eklenti Linux'ta ve Windows'ta çalışmalı. CI testleri Linux'ta (Zotero
+  release ve beta) ve Windows'ta (Zotero release) koşturur; Windows işi
+  scaffold'un yalnızca Linux'a özel CI modunu kapatıp `test:once` çalıştırır.
 - CI (`.github/workflows/ci.yml`) her push'ta `prettier --check .` çalıştırır.
   Markdown dosyaları da bu kontrole girer, commit'ten önce `npm run lint:fix`
   çalıştır.
