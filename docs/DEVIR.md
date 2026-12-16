@@ -77,6 +77,9 @@ konmadı.
 
 1. `git clone https://github.com/burakadeveci/zotero-column-filters.git`
    (kardeş depoyu da yanına klonla), ardından `npm install`.
+   npm 12 git kaynaklı paketleri engeller; `zotero-types` paketinin kilit
+   dosyasında sabitlenmiş tek git bağımlılığı için `npm install --allow-git=all`
+   kullan.
 2. `.env.example` dosyasını `.env` olarak kopyala ve doldur:
    - `ZOTERO_PLUGIN_ZOTERO_BIN_PATH`: `zotero.exe` dosyasının yolu. Bu
      makinede `%LOCALAPPDATA%\Zotero\zotero.exe`.
@@ -86,6 +89,10 @@ konmadı.
    - `ZOTERO_PLUGIN_KILL_COMMAND` satırına dokunma. Kill betiği dev
      süreçlerini komut satırındaki `\zotero-dev\` ya da `\.scaffold\`
      işaretinden tanır. Dev profil yolunda bu işaretlerden biri olmalı.
+   - **Linux:** `ZOTERO_PLUGIN_KILL_COMMAND = bash scripts/kill-dev-zotero.sh`
+     yaz. Scaffold'un Linux varsayılanı `pkill -9 zotero` ve açık Zotero'yu da
+     kapatır. Betik aynı işaretlere (`/zotero-dev/`, `/.scaffold/`) bakar.
+     16.12.2026'dan beri geliştirme bir CachyOS makinesinde sürüyor.
 3. `npm start` geliştirme sunucusunu başlatır. `npm run test:once` testleri
    koşturur. `npm run build` kullanıcıya verilecek `.xpi`'yi
    `.scaffold/build/` altına derler.
