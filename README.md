@@ -2,6 +2,8 @@
 
 Excel-style filters in the column headers of the Zotero items list.
 
+![The filter panel of the Tags column: items with both "biology" and "classic" tags](docs/screenshot.png)
+
 - Hover the column header and click the funnel icon next to a column name
 - **Text columns** (Creator, Item Type, Year, Publication, Journal Abbr,
   Language, Publisher, Place, Series, Archive, Library Catalog and a few more,

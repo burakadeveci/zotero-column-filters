@@ -36,6 +36,16 @@ açıklamalarda.
   Zotero 10 uyumu (çoklu koleksiyon seçimi); Zotero 7–9 desteği bırakıldı.
 - **16.12.2026:** Depo herkese açıldı, v0.2.0 yayınlandı. Yeni sürüm için: `package.json`
   sürümünü artır, commit'le, `git tag -a vX.Y.Z` ve tag'i push et.
+- **16.12.2026:** README'ye ekran görüntüsü eklendi (`docs/screenshot.png`).
+  Kullanıcının ekranına dokunmadan çekildi: görünmez bir KDE ekranı
+  (`kwin_wayland --virtual`) içinde Xwayland `:99`, Zotero `DISPLAY=:99` ile
+  geçici bir `describe.only` testinden açıldı. Örnek veri klasik bilim
+  yayınlarıydı, ayrı test profili kullanıldı.
+- **16.12.2026:** Etiket sütunu panelindeki "tümü / herhangi biri" seçim
+  düğmeleri Zotero'nun panel stilinden (`appearance: none`) dolayı yassı birer
+  ovaldi ve hangisinin seçili olduğu görünmüyordu. CSS'te `appearance: auto`
+  verildi, bunu yakalayan test eklendi (düzeltme olmadan kırmızı). Henüz
+  sürümü yayınlanmadı.
 
 Asıl geliştirme sohbeti (16–17.09) Claude Code'un 30 günlük otomatik
 temizliğinde silindi. Geriye yalnızca kullanıcının kendi mesajları kaldı. Bu
@@ -55,10 +65,12 @@ konmadı.
    bir test eklendi; yalnızca ilk satırı süzen bozuk bir sürümle denendi ve
    hatayı yakaladı. Tüm varsayımlar 10.0.10'un `omni.ja` kaynağından
    doğrulandı. Zotero 7–9 desteği bırakıldı.
-2. 0.2.0 `.xpi`'sini kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini
+2. Seçim düğmesi düzeltmesi için 0.2.1 sürümünü yayınla (tag ve release
+   için kullanıcıya sor).
+3. 0.2.0 `.xpi`'sini kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini
    (fare panele inince popup'ın kapanmaması) onaylat.
-3. 0.2.0 push'undan sonraki CI sonucunu kontrol et (beta kanalı).
-4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
+4. 0.2.0 push'undan sonraki CI sonucunu kontrol et (beta kanalı).
+5. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
    (16.12.2026). Bunların çoğu major sürüm atlaması: TypeScript 7, Mocha 12,
    `@types/node` 26, `zotero-plugin-toolkit` 5.1.0-beta → 6.0.0; bir de küçük
    güncellemeler grubu. Hiçbiri birleştirilmedi. Toolkit 6 ile iç yapı kodu
