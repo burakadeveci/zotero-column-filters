@@ -100,8 +100,11 @@ already shows what changed. Small, separate commits.
 
 Apply the updates on `main` together rather than merging the pull requests one
 by one (they all touch the lockfile), then run the full check list above.
-TypeScript stays below 6.1 until typescript-eslint supports newer versions;
-`.github/dependabot.yml` ignores those.
+The project uses TypeScript 7, but typescript-eslint supports only TypeScript
+below 6.1 and ESLint crashes on 7. The `overrides` entry in `package.json`
+gives typescript-eslint its own TypeScript 6.0.3, as zotero-plugin-template
+does. Remove that entry once typescript-eslint supports TypeScript 7, then run
+the full check list.
 
 ## Specific to this plugin
 

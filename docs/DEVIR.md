@@ -75,10 +75,12 @@ konmadı.
    ESLint 10, Mocha 12, `@types/node` 26, `zotero-plugin-toolkit` 6.0.0,
    scaffold 0.9.4 ve küçük güncellemeler. PR'lar birleştirilmek yerine
    güncellemeler `main`'e doğrudan uygulandı (hepsi aynı kilit dosyasına
-   dokunuyordu), testler geçti. **TypeScript 7 alınmadı:** typescript-eslint
-   yalnızca TypeScript < 6.1'i destekliyor, 7'de ESLint çöküyor. Yerine 6.0.3
-   alındı, `dependabot.yml`'de >= 6.1 yok sayılıyor; typescript-eslint
-   desteklediğinde bu satırı kaldır. PR'ları sormadan birleştirme.
+   dokunuyordu), testler geçti. **TypeScript 7:** typescript-eslint yalnızca
+   TypeScript < 6.1'i destekliyor, 7'de ESLint çöküyordu. Önce 6.0.3'te
+   kalındı. Aynı gün kullanıcı onayıyla şablonun yöntemine geçildi: proje
+   TypeScript 7, `package.json`'daki `overrides` typescript-eslint'e 6.0.3
+   veriyor (tip denetimi yaklaşık 3 kat hızlandı). typescript-eslint
+   TypeScript 7'yi desteklediğinde `overrides` girdisini kaldır. PR'ları sormadan birleştirme.
 
 ## Yeni makinede kurulum
 
