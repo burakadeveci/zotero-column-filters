@@ -26,6 +26,14 @@
   gap: 6px;
 }
 
+/* Zotero's panel styles give inputs appearance: none, which flattens a radio
+   into an oval that never looks checked. Draw the mode radios as radios. */
+#__addonRef__-panel .cf-mode input[type="radio"] {
+  appearance: auto;
+  flex: none;
+  margin: 0;
+}
+
 #__addonRef__-panel .cf-range-edge input {
   margin-inline-start: auto;
 }

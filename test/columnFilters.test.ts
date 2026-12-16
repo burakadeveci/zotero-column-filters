@@ -426,6 +426,14 @@ describe("column filters", function () {
       const radios = Array.from(
         panel().querySelectorAll("input[type=radio]"),
       ) as HTMLInputElement[];
+      for (const radio of radios) {
+        // Zotero's panel styles once flattened these into unreadable ovals
+        assert.notEqual(
+          win.getComputedStyle(radio).appearance,
+          "none",
+          "mode option drawn as a radio button",
+        );
+      }
       radios[1].click(); // any
       await waitForTitles("A,B");
     } finally {
