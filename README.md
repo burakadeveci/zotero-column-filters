@@ -20,9 +20,17 @@ Excel-style filters in the column headers of the Zotero items list.
 - Like the quick search, filters are cleared when you select another
   collection or library.
 
-Status: early development. Requires Zotero 10; tested on 10.0.10 (Linux).
-Zotero 10 can show several collections at once; filters then apply to all of
-them. Version 0.1.1 was the last one for Zotero 7–9.
+Status: early development. Requires Zotero 10; tested on 10.0.8 and 10.0.10
+(Linux); CI also runs the tests on Windows. Zotero 10 can show several
+collections at once; filters then apply to all of them.
+
+## Installation
+
+1. Download `column-filters.xpi` from the [latest release](https://github.com/burakadeveci/zotero-column-filters/releases/latest).
+2. In Zotero: **Tools → Plugins**, click the gear icon → **Install Plugin From
+   File…** and pick the downloaded file.
+
+Zotero checks for updates of the plugin by itself.
 
 ## How it works
 
