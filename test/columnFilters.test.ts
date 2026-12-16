@@ -27,9 +27,7 @@ describe("column filters", function () {
     );
   const headerButton = (dataKey: string) =>
     headerCell(dataKey)?.querySelector(":scope > .cf-header-button") as
-      | HTMLElement
-      | null
-      | undefined;
+      HTMLElement | null | undefined;
 
   /** Titles of the top-level item rows, sorted. */
   const titles = () => {

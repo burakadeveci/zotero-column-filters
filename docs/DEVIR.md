@@ -68,12 +68,14 @@ konmadı.
 2. 0.2.0 `.xpi`'sini kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini
    (fare panele inince popup'ın kapanmaması) onaylat.
 3. 0.2.0 push'undan sonraki CI sonucunu kontrol et (beta kanalı).
-4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
-   (16.12.2026). Bunların çoğu major sürüm atlaması: TypeScript 7, Mocha 12,
-   `@types/node` 26, `zotero-plugin-toolkit` 5.1.0-beta → 6.0.0; bir de küçük
-   güncellemeler grubu. Hiçbiri birleştirilmedi. Toolkit 6 ile iç yapı kodu
-   kırılabilir. Kullanıcı istemezse Dependabot kapatılabilir. PR'ları sormadan
-   birleştirme.
+4. Dependabot güncellemeleri alındı (16.12.2026, kullanıcı istedi):
+   ESLint 10, Mocha 12, `@types/node` 26, `zotero-plugin-toolkit` 6.0.0,
+   scaffold 0.9.4 ve küçük güncellemeler. PR'lar birleştirilmek yerine
+   güncellemeler `main`'e doğrudan uygulandı (hepsi aynı kilit dosyasına
+   dokunuyordu), testler geçti. **TypeScript 7 alınmadı:** typescript-eslint
+   yalnızca TypeScript < 6.1'i destekliyor, 7'de ESLint çöküyor. Yerine 6.0.3
+   alındı, `dependabot.yml`'de >= 6.1 yok sayılıyor; typescript-eslint
+   desteklediğinde bu satırı kaldır. PR'ları sormadan birleştirme.
 
 ## Yeni makinede kurulum
 
