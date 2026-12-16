@@ -12,10 +12,13 @@ dev_markers=('/zotero-dev/' '/.scaffold/')
 
 is_dev_zotero() {
   local pid=$1 cmd exe arg1
-  [ -r "/proc/$pid/cmdline" ] || return 1
-  cmd=$(tr '\0' ' ' <"/proc/$pid/cmdline")
-  exe=$(basename -- "$(tr '\0' '\n' <"/proc/$pid/cmdline" | sed -n 1p)")
-  arg1=$(basename -- "$(tr '\0' '\n' <"/proc/$pid/cmdline" | sed -n 2p)")
+  local -a argv
+  # The process may exit while we look at it
+  mapfile -d '' -t argv 2>/dev/null <"/proc/$pid/cmdline" || return 1
+  [ "${#argv[@]}" -gt 0 ] || return 1
+  cmd="${argv[*]}"
+  exe=$(basename -- "${argv[0]}")
+  arg1=$(basename -- "${argv[1]:-.}")
   case "$exe" in
     zotero | zotero-bin) ;;
     bash | sh) [ "$arg1" = zotero ] || return 1 ;; # the `zotero` launcher script

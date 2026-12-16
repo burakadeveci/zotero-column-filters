@@ -29,10 +29,10 @@ ve yeni makinede kurulum için: [docs/DEVIR.md](docs/DEVIR.md).
   bilgisayarı kullanıyor olabilir. **Masaüstünün ekran görüntüsünü alma.**
 - `test:once`, `.scaffold/build` klasörünü test derlemesiyle ezer. Kullanıcıya
   `.xpi` vermeden önce `npm run build` çalıştır.
-- Zotero'nun iç API'sini tahmin etme, kaynaktan doğrula:
-  `%LOCALAPPDATA%\Zotero\app\omni.ja` bir zip dosyasıdır. Koddaki "Verified
-  against" notları Zotero 9.0.6'ya (Firefox 140 ESR) göre yazıldı. Makinedeki
-  Zotero 16.12.2026'da **10.0.8** idi; bkz. `docs/DEVIR.md`.
+- Zotero'nun iç API'sini tahmin etme, kaynaktan doğrula: `app/omni.ja` bir
+  zip dosyasıdır (Windows: `%LOCALAPPDATA%\Zotero\app\omni.ja`, Linux
+  makinesi: `~/Applications/Zotero/app/omni.ja`). Koddaki "Verified against"
+  notları 16.12.2026'da Zotero 10.0.10'a göre güncellendi.
 - Windows PowerShell 5.1'de `Get-Content -Raw | Set-Content -Encoding utf8`
   UTF-8 dosyaları bozuyor (Türkçe karakterler ve BOM). Dosyaları düzenleyici
   araçla ya da Python ile düzenle.
@@ -51,8 +51,14 @@ ve yeni makinede kurulum için: [docs/DEVIR.md](docs/DEVIR.md).
 - Filtreleme bir arama koşuluyla yapılmaz. `CollectionTreeRow.getSearchResults`
   sarmalanır ve sonuç listesi JS'de süzülür. Gerekçesi dosyanın başında yazıyor.
   Bunu SQL veya arama koşuluyla "sadeleştirme".
-- Görünüm değişimi `itemsView.changeCollectionTreeRow` sarmalanarak yakalanır.
-  `onRefresh` hızlı gidiş-dönüşte değişimi kaçırıyordu, bu testle kanıtlandı.
+- Görünüm değişimi `itemsView.changeCollectionTreeRows` sarmalanarak yakalanır
+  (Zotero 10; tekil `changeCollectionTreeRow` yalnızca onu çağırır). `onRefresh`
+  hızlı gidiş-dönüşte değişimi kaçırıyordu, bu testle kanıtlandı.
+- **Zotero 10 (0.2.0):** Bir görünüm birden çok satır olabilir (çoklu koleksiyon
+  seçimi): `itemsView.collectionTreeRows`. Filtreler o satır kümesine aittir.
+  Arama önbelleği artık global `CollectionTreeCache` değil, her satırın
+  `_cachedResults` alanı. Çoklu seçimde liste bölüm başlığı satırları da
+  içerir (`isObjectRow` false). 0.2.0 yalnızca Zotero 10'u destekler.
 - Başlık ikonları React'ın çizdiği hücrelere sonradan eklenir ve
   `MutationObserver` ile korunur. `mousedown`/`mouseup` olaylarındaki
   `stopPropagation` sıralamayı ve sürüklemeyi engeller.

@@ -11,7 +11,7 @@ import { FilterPanel, type PanelSpec, type TagMode } from "./filterPanel";
 import { HeaderButtons } from "./headerButtons";
 import {
   type CollectionTreeRowLike,
-  getCurrentRow,
+  getCurrentRows,
   getItemsTreeRoot,
   getPane,
   getUnfilteredItems,
@@ -73,14 +73,28 @@ async function waitForItemsView(win: Window) {
   return undefined;
 }
 
-/** Column filters of one main window. Filters belong to the view they were set in. */
+/** The rows of a view as one key; the order of the rows doesn't matter. */
+function viewKey(rows: CollectionTreeRowLike[]): string | undefined {
+  return rows.length
+    ? rows
+        .map((row) => row.id)
+        .sort()
+        .join(",")
+    : undefined;
+}
+
+/**
+ * Column filters of one main window. Filters belong to the view they were set
+ * in: one collection, or several selected together (Zotero 10).
+ */
 class ColumnFilters {
   private readonly win: Window;
   private readonly pane: ZoteroPaneLike;
   private readonly panel: FilterPanel;
   private readonly header: HeaderButtons;
   private filters = new Map<string, ColumnFilter>();
-  private rowId?: string;
+  private viewKey?: string;
+  private viewRowIds = new Set<string>();
   /** Tags column: "all ticked tags" or "any of them", kept while no tag is ticked. */
   private tagMode: TagMode = "all";
   private readonly onItemsRefresh = () => this.handleItemsRefresh();
@@ -119,11 +133,11 @@ class ColumnFilters {
 
     this.panel.mount();
     this.header.mount();
-    this.rowId = getCurrentRow(this.pane)?.id;
+    this.setView(getCurrentRows(this.pane));
     if (this.pane.itemsView) {
       this.pane.itemsView.onRefresh.addListener(this.onItemsRefresh);
-      this.stopWatchingViews = onViewChange(this.pane.itemsView, (row) =>
-        this.handleViewChange(row),
+      this.stopWatchingViews = onViewChange(this.pane.itemsView, (rows) =>
+        this.handleViewChange(rows),
       );
     }
   }
@@ -148,7 +162,9 @@ class ColumnFilters {
     if (!this.filters.size || row.view !== this.pane.collectionsView) {
       return undefined;
     }
-    if (row.id !== this.rowId || row.isFeedsOrFeed?.()) return undefined;
+    if (!this.viewRowIds.has(row.id) || row.isFeedsOrFeed?.()) {
+      return undefined;
+    }
     return this.predicate();
   }
 
@@ -165,7 +181,7 @@ class ColumnFilters {
     if (filter) this.filters.set(dataKey, filter);
     else this.filters.delete(dataKey);
     debugLog(
-      `setFilter ${dataKey} -> [${[...this.filters.keys()]}] row=${this.rowId}`,
+      `setFilter ${dataKey} -> [${[...this.filters.keys()]}] view=${this.viewKey}`,
     );
     await this.refresh();
   }
@@ -174,21 +190,27 @@ class ColumnFilters {
    * Like the quick search and Tag Selector, filters don't follow you to another
    * collection. Runs before the new view is searched.
    */
-  private handleViewChange(row: CollectionTreeRowLike | undefined) {
+  private handleViewChange(rows: CollectionTreeRowLike[]) {
+    const next = viewKey(rows);
     debugLog(
-      `view change ${this.rowId} -> ${row?.id} filters=[${[...this.filters.keys()]}]`,
+      `view change ${this.viewKey} -> ${next} filters=[${[...this.filters.keys()]}]`,
     );
-    if (row?.id === this.rowId) return;
-    this.rowId = row?.id;
+    if (next === this.viewKey) return;
+    this.setView(rows);
     this.filters.clear();
     this.panel.close();
     this.header.update();
   }
 
+  private setView(rows: CollectionTreeRowLike[]) {
+    this.viewKey = viewKey(rows);
+    this.viewRowIds = new Set(rows.map((row) => row.id));
+  }
+
   /** After every items list refresh: filter change, view change, item edits. */
   private handleItemsRefresh() {
     debugLog(
-      `refresh row=${getCurrentRow(this.pane)?.id} filters=[${[...this.filters.keys()]}]`,
+      `refresh view=${viewKey(getCurrentRows(this.pane))} filters=[${[...this.filters.keys()]}]`,
     );
     this.header.update();
     void this.panel.refresh();
@@ -227,11 +249,11 @@ class ColumnFilters {
         kind: "values",
         selected,
         load: async () => {
-          const row = getCurrentRow(this.pane);
-          if (!row) return [];
+          const rows = getCurrentRows(this.pane);
+          if (!rows.length) return [];
           // Excel-style: values left by the other columns' filters
           const others = this.predicate(dataKey);
-          const items = (await getUnfilteredItems(row)).filter(others);
+          const items = (await getUnfilteredItems(rows)).filter(others);
           return valueOptions(def, items, selected());
         },
         onChange: (values) =>

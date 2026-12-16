@@ -14,6 +14,7 @@ describe("column filters", function () {
   let pane: any;
   let view: any;
   let collection: Zotero.Collection;
+  let collection2: Zotero.Collection;
   let itemA: Zotero.Item;
   let noteA: Zotero.Item;
 
@@ -30,12 +31,15 @@ describe("column filters", function () {
       | null
       | undefined;
 
-  /** Titles of the top-level rows, sorted. */
+  /** Titles of the top-level item rows, sorted. */
   const titles = () => {
     const result: string[] = [];
     for (let i = 0; i < view.rowCount; i++) {
       const row = view.getRow(i);
-      if (row.level === 0) result.push(row.ref.getField("title"));
+      // Skip the section header rows Zotero 10 adds to a multi-selection
+      if (row.level === 0 && row.isObjectRow) {
+        result.push(row.ref.getField("title"));
+      }
     }
     return result.sort().join(",");
   };
@@ -75,7 +79,8 @@ describe("column filters", function () {
     ).map((b) => b.dataset.dataKey);
     // @ts-expect-error - Plugin instance is not typed
     const log: string[] = Zotero[config.addonInstance].data.debugLog ?? [];
-    return `row=${view.collectionTreeRow?.id} panel=${panel()?.state} active=[${active}] LOG: ${log.slice(-14).join(" || ")}`;
+    const rows = (view.collectionTreeRows ?? []).map((r: any) => r.id);
+    return `view=${rows} panel=${panel()?.state} active=[${active}] LOG: ${log.slice(-14).join(" || ")}`;
   };
 
   const waitForTitles = (expected: string) =>
@@ -121,7 +126,9 @@ describe("column filters", function () {
     }
     // Selection changes are handled asynchronously
     await waitFor(
-      () => view.collectionTreeRow?.id === rowId,
+      () =>
+        view.collectionTreeRows?.length === 1 &&
+        view.collectionTreeRows[0].id === rowId,
       () => `view ${rowId} ${diagnostics()}`,
     );
     await waitForTitles(expected);
@@ -168,6 +175,9 @@ describe("column filters", function () {
     collection = new Zotero.Collection();
     collection.name = "Column Filters test";
     await collection.saveTx();
+    collection2 = new Zotero.Collection();
+    collection2.name = "Column Filters test 2";
+    await collection2.saveTx();
 
     itemA = await createItem(
       "journalArticle",
@@ -188,7 +198,7 @@ describe("column filters", function () {
     noteA.setNote("child note");
     await noteA.saveTx();
 
-    await createItem(
+    const itemB = await createItem(
       "journalArticle",
       {
         title: "B",
@@ -199,6 +209,8 @@ describe("column filters", function () {
       "Yılmaz",
       ["composite"],
     );
+    itemB.setCollections([collection2.key]);
+    await itemB.saveTx();
     await createItem("book", { title: "C" }, "Smith", []);
 
     await pane.collectionsView.selectLibrary(Zotero.Libraries.userLibraryID);
@@ -383,7 +395,7 @@ describe("column filters", function () {
     await openFilter("language");
     await tick("en");
     await waitForTitles("A");
-    assert.isTrue(view.collectionTreeRow.isSearchMode());
+    assert.isTrue(view.collectionTreeRows[0].isSearchMode());
     assert.isTrue(view._searchItemIDs.has(noteA.id), "note is a match");
   });
 
@@ -391,7 +403,7 @@ describe("column filters", function () {
     await openFilter("language");
     await tick("tr");
     await waitForTitles("B");
-    const tags = (await view.collectionTreeRow.getTags()).map(
+    const tags = (await view.collectionTreeRows[0].getTags()).map(
       (t: { tag: string }) => t.tag,
     );
     assert.sameMembers(tags, ["composite"]);
@@ -419,6 +431,37 @@ describe("column filters", function () {
     } finally {
       Zotero.ItemTreeManager.unregisterColumn(key);
     }
+  });
+
+  it("filters a view of several collections selected together", async function () {
+    // Zotero 10 shows the items of all selected collections in one list. Set
+    // the rows directly, as the pane does for a multi-selection.
+    const rowOf = (c: Zotero.Collection) =>
+      new (Zotero as any).CollectionTreeRow(
+        pane.collectionsView,
+        "collection",
+        c,
+      );
+    await view.changeCollectionTreeRows([
+      rowOf(collection),
+      rowOf(collection2),
+    ]);
+    await waitForTitles("A,B");
+
+    await openFilter("language");
+    await waitFor(
+      () => listedValues().sort().join() === "en,tr",
+      () => `values of both collections (got ${listedValues().join()})`,
+    );
+    // Item A is in the first collection, B in the second: both are filtered
+    await tick("en");
+    await waitForTitles("A");
+    const tags = (
+      await (Zotero as any).CollectionTreeRow.getTagsAcrossRows(
+        view.collectionTreeRows,
+      )
+    ).map((t: { tag: string }) => t.tag);
+    assert.sameMembers(tags, ["caries", "qlf"]);
   });
 
   it("clears filters when switching to another view", async function () {

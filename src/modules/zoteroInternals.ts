@@ -13,29 +13,44 @@
  * tests attachments) or one that also matches child items (dates, tags). Values
  * computed in JS match exactly what the column shows.
  *
- * Verified against Zotero 9.0.6 (app/omni.ja):
+ * Zotero 10 can show several collections at once (multi-selection), so a view
+ * is a list of rows, and the global CollectionTreeCache of Zotero 7-9 became a
+ * cache on each row. This module only supports the Zotero 10 structure.
+ *
+ * Verified against Zotero 10.0.10 (app/omni.ja):
  *  - xpcom/collectionTreeRow.js
  *      CollectionTreeRow(view, type, ref, …); row.view is the owning collection tree
- *      getSearchResults(asTempTable): runs getSearchObject().search() into
- *        CollectionTreeCache.lastResults, builds lastTempTable from lastResults lazily
- *      getItems() and getTags() (Tag Selector) both go through getSearchResults
+ *      getSearchResults(asTempTable, { unfiltered }): runs getSearchObject().search()
+ *        once into row._cachedResults, builds row._cachedTempTable from it lazily;
+ *        `unfiltered` skips quick search/tags and the cache
+ *      clearCache(): drops _cachedResults/_cachedTempTable/_cachedSearch
+ *      getItems(), getTags() and CollectionTreeRow.getTagsAcrossRows() (Tag
+ *        Selector) all go through getSearchResults
  *      isSearchMode(): true for quick search / tag filter (gray context rows,
  *        auto-expanded parents, Select All only selects matches)
- *  - itemTree.js
- *      refresh() clears CollectionTreeCache, then calls collectionTreeRow.getItems()
- *      refreshAndMaintainSelection(), onRefresh event binding
- *      changeCollectionTreeRow(row): called synchronously for every view switch,
- *        before the refresh. A quick switch away and back may never finish the
+ *  - collectionViewItemTree.js
+ *      collectionTreeRows: the rows of the current view (getter)
+ *      changeCollectionTreeRows(rows): called for every view switch, before the
+ *        refresh; the pane calls it directly, changeCollectionTreeRow(row) is a
+ *        wrapper around it. A quick switch away and back may never finish the
  *        intermediate refresh, so onRefresh alone can miss a view change.
+ *      refresh: clears each row's cache, then merges row.getItems() of all rows
+ *  - itemTree.js  refreshAndMaintainSelection(), onRefresh event binding
  *  - components/virtualized-table.js  header markup, see headerButtons.ts
  *  - data/item.js  getItemLastRead(): latest attachmentLastRead (unix seconds)
  */
+
+interface SearchResultsOptions {
+  unfiltered?: boolean;
+}
 
 export interface CollectionTreeRowLike {
   id: string;
   type: string;
   view?: unknown;
+  _cachedResults?: number[] | null;
   isFeedsOrFeed?(): boolean;
+  clearCache?(): void;
   getSearchObject(): Promise<{ search(): Promise<number[]> }>;
 }
 
@@ -45,8 +60,8 @@ interface EventBinding {
 }
 
 export interface ItemTreeLike {
-  collectionTreeRow?: CollectionTreeRowLike;
-  changeCollectionTreeRow(row: CollectionTreeRowLike): Promise<void>;
+  collectionTreeRows?: CollectionTreeRowLike[];
+  changeCollectionTreeRows(rows: CollectionTreeRowLike[]): Promise<void>;
   refreshAndMaintainSelection(): Promise<void>;
   onRefresh: EventBinding;
 }
@@ -66,16 +81,15 @@ export function getItemsTreeRoot(win: Window): HTMLElement | null {
   return win.document.getElementById("zotero-items-tree") as HTMLElement | null;
 }
 
-export function getCurrentRow(
-  pane: ZoteroPaneLike,
-): CollectionTreeRowLike | undefined {
-  return (pane.itemsView && pane.itemsView.collectionTreeRow) || undefined;
+/** The rows the items list currently shows (several with multi-selection). */
+export function getCurrentRows(pane: ZoteroPaneLike): CollectionTreeRowLike[] {
+  return (pane.itemsView && pane.itemsView.collectionTreeRows) || [];
 }
 
 /** Re-runs the view's search, so a changed filter takes effect. */
 export async function refreshItems(pane: ZoteroPaneLike): Promise<void> {
   if (!pane.itemsView) return;
-  (Zotero as any).CollectionTreeCache.clear();
+  getCurrentRows(pane).forEach((row) => row.clearCache?.());
   await pane.itemsView.refreshAndMaintainSelection();
 }
 
@@ -85,27 +99,29 @@ export async function refreshItems(pane: ZoteroPaneLike): Promise<void> {
  */
 export function onViewChange(
   view: ItemTreeLike,
-  listener: (row: CollectionTreeRowLike | undefined) => void,
+  listener: (rows: CollectionTreeRowLike[]) => void,
 ): () => void {
   const target = view as any;
-  const hadOwn = Object.prototype.hasOwnProperty.call(
-    target,
-    "changeCollectionTreeRow",
-  );
-  const original = target.changeCollectionTreeRow;
-  const wrapped = function (this: ItemTreeLike, row: CollectionTreeRowLike) {
+  const name = "changeCollectionTreeRows";
+  const hadOwn = Object.prototype.hasOwnProperty.call(target, name);
+  const original = target[name];
+  const wrapped = function (
+    this: ItemTreeLike,
+    rows: CollectionTreeRowLike[],
+    ...rest: unknown[]
+  ) {
     try {
-      listener(row);
+      listener(rows || []);
     } catch (e) {
       Zotero.logError(e as Error);
     }
-    return original.call(this, row);
+    return original.call(this, rows, ...rest);
   };
-  target.changeCollectionTreeRow = wrapped;
+  target[name] = wrapped;
   return () => {
-    if (target.changeCollectionTreeRow !== wrapped) return;
-    if (hadOwn) target.changeCollectionTreeRow = original;
-    else delete target.changeCollectionTreeRow;
+    if (target[name] !== wrapped) return;
+    if (hadOwn) target[name] = original;
+    else delete target[name];
   };
 }
 
@@ -125,11 +141,14 @@ export function getTopLevelItem(
  * can be filtered by.
  */
 export async function getUnfilteredItems(
-  row: CollectionTreeRowLike,
+  rows: CollectionTreeRowLike[],
 ): Promise<Zotero.Item[]> {
-  const search = await row.getSearchObject();
-  const ids = await search.search();
-  await Zotero.Items.getAsync(ids);
+  const ids = new Set<number>();
+  for (const row of rows) {
+    const search = await row.getSearchObject();
+    for (const id of await search.search()) ids.add(id);
+  }
+  await Zotero.Items.getAsync([...ids]);
   const items = new Map<number, Zotero.Item>();
   for (const id of ids) {
     const top = getTopLevelItem(Zotero.Items.get(id));
@@ -139,7 +158,11 @@ export async function getUnfilteredItems(
 }
 
 type Proto = {
-  getSearchResults(this: CollectionTreeRowLike, asTempTable?: boolean): any;
+  getSearchResults(
+    this: CollectionTreeRowLike,
+    asTempTable?: boolean,
+    options?: SearchResultsOptions,
+  ): any;
   isSearchMode(this: CollectionTreeRowLike): boolean;
 };
 
@@ -169,26 +192,33 @@ export function installResultsFilter(
   const state = { enabled: true };
 
   const patched: Proto = {
-    async getSearchResults(asTempTable?: boolean) {
-      const filter = state.enabled ? getFilter(this) : undefined;
-      if (!filter) return originals.getSearchResults.call(this, asTempTable);
-
-      const cache = (Zotero as any).CollectionTreeCache;
-      // Retry if a concurrent refresh cleared the cache while we waited
+    async getSearchResults(
+      asTempTable?: boolean,
+      options: SearchResultsOptions = {},
+    ) {
+      const filter =
+        state.enabled && !options?.unfiltered ? getFilter(this) : undefined;
+      if (!filter) {
+        return originals.getSearchResults.call(this, asTempTable, options);
+      }
+      // Retry if a concurrent refresh cleared the row's cache while we waited
       for (let attempt = 0; attempt < 3; attempt++) {
-        await originals.getSearchResults.call(this, false);
-        const ids: number[] | null = cache.lastResults;
-        if (!ids || cache.lastTreeRow?.id !== this.id) continue;
+        const ids: number[] = await originals.getSearchResults.call(
+          this,
+          false,
+          options,
+        );
+        if (!ids || this._cachedResults !== ids) continue;
         // Filter synchronously right after the search, before anyone builds
-        // lastTempTable from the unfiltered list
+        // the temp table from the unfiltered list
         if (!filtered.has(ids)) {
           const kept = filterResultIDs(ids, filter);
           filtered.add(kept);
-          cache.lastResults = kept;
+          this._cachedResults = kept;
         }
-        return originals.getSearchResults.call(this, asTempTable);
+        return originals.getSearchResults.call(this, asTempTable, options);
       }
-      return originals.getSearchResults.call(this, asTempTable);
+      return originals.getSearchResults.call(this, asTempTable, options);
     },
     isSearchMode() {
       return (

@@ -20,8 +20,9 @@ Excel-style filters in the column headers of the Zotero items list.
 - Like the quick search, filters are cleared when you select another
   collection or library.
 
-Status: early development. Tested on Zotero 9.0.6 (Windows). Zotero 7 and 8 are
-declared compatible but have not been tested yet.
+Status: early development. Requires Zotero 10; tested on 10.0.10 (Linux).
+Zotero 10 can show several collections at once; filters then apply to all of
+them. Version 0.1.1 was the last one for Zotero 7–9.
 
 ## How it works
 
