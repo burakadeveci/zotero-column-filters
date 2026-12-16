@@ -1,7 +1,7 @@
 {
   "name": "zotero-column-filters",
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Excel-style filters in the column headers of the Zotero items list",
   "config": {
     "addonName": "Column Filters",

@@ -8,12 +8,12 @@ açıklamalarda.
 
 | Konu                      | Durum                                                                                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sürüm                     | 0.2.0 (`package.json`)                                                                                                                                                 |
+| Sürüm                     | 0.2.1 (`package.json`)                                                                                                                                                 |
 | ID                        | `column-filters@burakadeveci.github.io`                                                                                                                                |
 | Test edilen Zotero        | 10.0.10 (Linux, 16.12.2026). 0.2.0 **yalnızca Zotero 10** içindir (`strict_min_version: "10.0"`); 0.1.1, 9.0.6'da (Windows) test edilmişti.                            |
 | Testler                   | 15 test (`test/*.test.ts`), gerçek bir Zotero içinde koşar; 10.0.10'da 15/15                                                                                           |
 | Kullanıcının Zotero'sunda | Linux makinesinde (Zotero 10.0.10, `~/.zotero`) 0.2.0 kurulu ve etkin (16.12.2026). Windows makinesine henüz kurulmadı.                                                |
-| Yayın                     | v0.2.0, 16.12.2026'da GitHub Releases'ta yayınlandı (CI `release.yml`). `update.json` 'release' etiketinde; kurulu eklentiler güncellemeleri kendiliğinden alır.       |
+| Yayın                     | v0.2.1, 16.12.2026'da GitHub Releases'ta yayınlandı (CI `release.yml`). `update.json` 'release' etiketinde; kurulu eklentiler güncellemeleri kendiliğinden alır.       |
 | Depo                      | GitHub'da **herkese açık** (16.12.2026'dan beri): `burakadeveci/zotero-column-filters`                                                                                 |
 | CI                        | Her push'ta lint, build ve test; test üç ortamda: Linux + Zotero release, Linux + Zotero beta, Windows + Zotero release. 16.12.2026'da hepsi yeşil (Windows'ta 15/15). |
 | Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.1                                                                                         |
@@ -44,8 +44,8 @@ açıklamalarda.
 - **16.12.2026:** Etiket sütunu panelindeki "tümü / herhangi biri" seçim
   düğmeleri Zotero'nun panel stilinden (`appearance: none`) dolayı yassı birer
   ovaldi ve hangisinin seçili olduğu görünmüyordu. CSS'te `appearance: auto`
-  verildi, bunu yakalayan test eklendi (düzeltme olmadan kırmızı). Henüz
-  sürümü yayınlanmadı.
+  verildi, bunu yakalayan test eklendi (düzeltme olmadan kırmızı). 0.2.1
+  olarak yayınlandı.
 
 Asıl geliştirme sohbeti (16–17.09) Claude Code'un 30 günlük otomatik
 temizliğinde silindi. Geriye yalnızca kullanıcının kendi mesajları kaldı. Bu
@@ -65,12 +65,10 @@ konmadı.
    bir test eklendi; yalnızca ilk satırı süzen bozuk bir sürümle denendi ve
    hatayı yakaladı. Tüm varsayımlar 10.0.10'un `omni.ja` kaynağından
    doğrulandı. Zotero 7–9 desteği bırakıldı.
-2. Seçim düğmesi düzeltmesi için 0.2.1 sürümünü yayınla (tag ve release
-   için kullanıcıya sor).
-3. 0.2.0 `.xpi`'sini kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini
+2. 0.2.0 `.xpi`'sini kullanıcının Zotero'suna kurdur ve 0.1.1 düzeltmesini
    (fare panele inince popup'ın kapanmaması) onaylat.
-4. 0.2.0 push'undan sonraki CI sonucunu kontrol et (beta kanalı).
-5. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
+3. 0.2.0 push'undan sonraki CI sonucunu kontrol et (beta kanalı).
+4. Dependabot (`.github/dependabot.yml`) push'tan hemen sonra 5 PR açtı
    (16.12.2026). Bunların çoğu major sürüm atlaması: TypeScript 7, Mocha 12,
    `@types/node` 26, `zotero-plugin-toolkit` 5.1.0-beta → 6.0.0; bir de küçük
    güncellemeler grubu. Hiçbiri birleştirilmedi. Toolkit 6 ile iç yapı kodu
