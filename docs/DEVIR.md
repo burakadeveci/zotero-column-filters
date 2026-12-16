@@ -1,6 +1,6 @@
 # Devir notu: Column Filters
 
-Son güncelleme: 16.12.2026. Ajan kuralları [CLAUDE.md](../CLAUDE.md) dosyasında,
+Son güncelleme: 16.12.2026. Ajan kuralları [AGENTS.md](../AGENTS.md) (proje) ve [CLAUDE.md](../CLAUDE.md) (bu kullanıcıyla çalışma) dosyalarında,
 mimari [README.md](../README.md) dosyasında ve kaynak dosyaların başındaki
 açıklamalarda.
 
@@ -29,7 +29,7 @@ açıklamalarda.
   kırılgan. 0.1.0 bu depoda doğdu.
 - **17.09.2026, 0.1.1:** Kullanıcı şu hatayı buldu: "Filtre ikonunun üzerine
   gelince kutu açılıyor ama fare hareket edince hemen kayboluyor." Nedeni ve
-  düzeltmesi CLAUDE.md'deki "Ders" maddesinde.
+  düzeltmesi README'nin "Design decisions" bölümünde ve AGENTS.md'de.
 - **15.12.2026:** İlk commit atıldı. Bu tarihe kadar depoda hiç commit yoktu.
 - **16.12.2026:** Bu devir notları eklendi ve depo GitHub'a gizli olarak gönderildi.
 - **16.12.2026, 0.2.0:** Geliştirme bir CachyOS (Linux) makinesine taşındı.
@@ -46,6 +46,9 @@ açıklamalarda.
   ovaldi ve hangisinin seçili olduğu görünmüyordu. CSS'te `appearance: auto`
   verildi, bunu yakalayan test eklendi (düzeltme olmadan kırmızı). 0.2.1
   olarak yayınlandı.
+- **16.12.2026:** README'ye CI rozeti, "Design decisions" ve doğruluğun nasıl
+  ölçüldüğü eklendi. Proje kuralları araçtan bağımsız `AGENTS.md`'ye taşındı;
+  `CLAUDE.md` ona yönlendiriyor ve Linux geliştirmesini de anlatıyor.
 
 Asıl geliştirme sohbeti (16–17.09) Claude Code'un 30 günlük otomatik
 temizliğinde silindi. Geriye yalnızca kullanıcının kendi mesajları kaldı. Bu
