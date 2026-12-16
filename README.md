@@ -24,8 +24,8 @@ Excel-style filters in the column headers of the Zotero items list.
 - Like the quick search, filters are cleared when you select another
   collection or library.
 
-Status: early development. Requires Zotero 10; tested on 10.0.8 and 10.0.10
-(Linux); CI also runs the tests on Windows. Zotero 10 can show several
+Status: early development. Requires Zotero 10; for the tested versions, see
+[Known limitations](#known-limitations). Zotero 10 can show several
 collections at once; filters then apply to all of them.
 
 ## Installation
@@ -99,6 +99,32 @@ was shown only while the header was hovered. Moving the mouse into the panel
 hid the icon, and Firefox closes a panel whose anchor is hidden, so the panel
 vanished. Since 0.1.1 the icon keeps an `open` attribute while the panel is
 open.
+
+## Known limitations
+
+- **Tested on few setups.** Tested on Zotero 10.0.8 and 10.0.10 (Linux). On
+  Windows only CI has run the tests; the current version has not been tried
+  by hand there. macOS has not been tested at all.
+- **Zotero updates can break filtering.** The Zotero internals it relies on
+  were checked against Zotero 10.0.10 only.
+- **Not every column can be filtered.** Title, and columns of other plugins
+  except Tags Column, have no filter.
+- **Creator filters by the shown text**, such as "Smith et al.", so you cannot
+  pick a co-author.
+- **Date filters hide items without a date.** Date columns have no "(Empty)"
+  option, and an item whose date Zotero cannot read never matches a range.
+- **Filters are not saved.** They live only in the open window and are gone
+  after a restart.
+- **Feeds are not filtered.**
+- **Long value lists are cut.** A panel lists at most 300 values; type to
+  narrow it down.
+- **Mouse hover is only simulated in tests** (see below). The 0.1.1 fix for the
+  panel closing when the mouse moved into it still needs a check with a real
+  mouse.
+- **Speed has not been measured.** For every item in the view, the plugin
+  computes the value of each filtered column, and opening a panel counts the
+  values of the items in the view. The tests use three items and a note;
+  large libraries have not been tried.
 
 ## Development
 
