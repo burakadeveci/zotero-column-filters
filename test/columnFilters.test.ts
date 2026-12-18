@@ -506,6 +506,28 @@ describe("column filters", function () {
     assert.sameMembers(tags, ["caries", "qlf"]);
   });
 
+  it("keeps keyboard focus on a value ticked with the keyboard", async function () {
+    await openFilter("publicationTitle");
+    await waitFor(() => listedValues().length === 3, "3 values");
+    const box = checkbox("Caries Research")!;
+    box.focus();
+    // Space on a focused checkbox: toggles it like a click
+    box.click();
+    await waitForTitles("A");
+    // The panel re-renders with the new counts; focus must follow the value
+    await waitFor(
+      () =>
+        !!checkbox("Caries Research") && checkbox("Caries Research") !== box,
+      "the list to be rebuilt",
+    );
+    await waitFor(
+      () => doc.activeElement === checkbox("Caries Research"),
+      () =>
+        `focus on the ticked value (active: ${(doc.activeElement as HTMLElement)?.outerHTML?.slice(0, 80)})`,
+      1000,
+    );
+  });
+
   it("clears filters when switching to another view", async function () {
     await openFilter("language");
     await tick("en");

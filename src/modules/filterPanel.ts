@@ -190,13 +190,22 @@ export class FilterPanel {
     if (!body || !spec) return;
     const scrollTop =
       (body.querySelector(".cf-list") as HTMLElement | null)?.scrollTop ?? 0;
-    const focusedValue = (this.doc.activeElement as HTMLElement | null)?.dataset
-      ?.value;
+    // Rebuilding replaces the focused element; keyboard users must not lose
+    // their place (a ticked value or the search box).
+    const focused = this.doc.activeElement as HTMLElement | null;
+    const focusedValue = body.contains(focused)
+      ? focused?.dataset?.value
+      : undefined;
+    const searchFocused =
+      body.contains(focused) && !!focused?.classList.contains("cf-search");
     body.replaceChildren();
     if (spec.kind === "values") this.renderValues(body, spec, focusedValue);
     else this.renderDateRange(body, spec);
     const list = body.querySelector(".cf-list") as HTMLElement | null;
     if (list) list.scrollTop = scrollTop;
+    if (searchFocused) {
+      (body.querySelector(".cf-search") as HTMLInputElement | null)?.focus();
+    }
   }
 
   private renderValues(
@@ -229,8 +238,9 @@ export class FilterPanel {
     }
 
     const list = this.html("div", "cf-list");
-    this.renderValueList(list, spec, selected, focusedValue);
+    // Attached first: focus() on an element outside the document does nothing
     body.append(list);
+    this.renderValueList(list, spec, selected, focusedValue);
     // Typing only rebuilds the list, so the search box keeps focus and caret
     search.addEventListener("input", () => {
       this.searchText = search.value;
