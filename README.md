@@ -102,9 +102,12 @@ open.
 
 ## Known limitations
 
-- **Tested on few setups.** Tested on Zotero 10.0.8 and 10.0.10 (Linux). On
+- **Tested on few setups.** Tested on Zotero 10.0.8, 10.0.10 and 10.0.11
+  (Linux), including an end-to-end run with real mouse and keyboard input. On
   Windows only CI has run the tests; the current version has not been tried
-  by hand there. macOS has not been tested at all.
+  by hand there. macOS has not been tested at all. Group libraries, saved
+  searches, Unfiled/Duplicates/Trash and several main windows have not been
+  tried.
 - **Zotero updates can break filtering.** The Zotero internals it relies on
   were checked against Zotero 10.0.10 only.
 - **Not every column can be filtered.** Title, and columns of other plugins
@@ -118,13 +121,15 @@ open.
 - **Feeds are not filtered.**
 - **Long value lists are cut.** A panel lists at most 300 values; type to
   narrow it down.
-- **Mouse hover is only simulated in tests** (see below). The 0.1.1 fix for the
-  panel closing when the mouse moved into it still needs a check with a real
-  mouse.
-- **Speed has not been measured.** For every item in the view, the plugin
-  computes the value of each filtered column, and opening a panel counts the
-  values of the items in the view. The tests use three items and a note;
-  large libraries have not been tried.
+- **A filter can only be opened with the mouse.** The funnel icon cannot be
+  reached with the keyboard; inside an open panel everything works with the
+  keyboard.
+- **Speed on large libraries.** Measured once on a library of 6000 items
+  (Linux, Intel i5-1135G7, real clicks, median of at least three runs):
+  opening a panel takes 0.2–0.3 s, applying a filter 0.4–0.5 s and clearing
+  it about 0.85 s. Zotero's own Tag Selector takes 0.4 s and 0.8 s for the
+  same steps on that library. Larger libraries and memory use have not been
+  measured.
 
 ## Development
 

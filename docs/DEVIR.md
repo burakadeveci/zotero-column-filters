@@ -49,6 +49,10 @@ açıklamalarda.
 - **16.12.2026:** README'ye CI rozeti, "Design decisions" ve doğruluğun nasıl
   ölçüldüğü eklendi. Proje kuralları araçtan bağımsız `AGENTS.md`'ye taşındı;
   `CLAUDE.md` ona yönlendiriyor ve Linux geliştirmesini de anlatıyor.
+- **19.12.2026:** Terminaldeki Claude Code ile uçtan uca test yapıldı: üretim
+  `.xpi`'leri temiz bir deneme profiline Eklenti Yöneticisi'nden kuruldu,
+  görünmez ekranda (`:99`) gerçek fare ve klavye olaylarıyla (XTest) denendi,
+  6000 öğelik kütüphanede hız ölçüldü (sonuçlar README'de). İki hata bulunup düzeltildi (`7860cbd`: Tags Column kaldırılınca onun sütunundaki süzgeç asılı kalıyordu; `c7d8172`: klavyeyle değer işaretlenince odak kayboluyordu), ikisine de düzeltme olmadan kırmızı olan test eklendi (17/17). 0.1.1'in fare düzeltmesi gerçek fareyle doğrulandı. Ayrıntılar ve ölçümler deponun dışındaki `logs/e2e-report.md` dosyasında.
 
 Asıl geliştirme sohbeti (16–17.09) Claude Code'un 30 günlük otomatik
 temizliğinde silindi. Geriye yalnızca kullanıcının kendi mesajları kaldı. Bu
