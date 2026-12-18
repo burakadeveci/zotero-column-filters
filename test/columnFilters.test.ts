@@ -439,6 +439,42 @@ describe("column filters", function () {
     }
   });
 
+  it("drops a filter whose column goes away", async function () {
+    // Removing the Tags Column plugin while its column is filtered
+    const register = () =>
+      Zotero.ItemTreeManager.registerColumn({
+        dataKey: "tags",
+        label: "Tags",
+        pluginID: TAGS_COLUMN_PLUGIN_ID,
+        dataProvider: () => "",
+      } as any) as unknown as string;
+    let key: string | false = register();
+    try {
+      await openFilter(key);
+      await tick("caries");
+      await waitForTitles("A");
+      panel().hidePopup();
+
+      Zotero.ItemTreeManager.unregisterColumn(key);
+      key = false;
+      await waitForTitles("A,B,C");
+      // Not left in search mode, as if a filter were still active
+      await waitFor(
+        () => !view.collectionTreeRows[0].isSearchMode(),
+        () => `view out of search mode ${diagnostics()}`,
+      );
+
+      // Installing Tags Column again must not bring the old filter back
+      key = register();
+      await showColumn(key);
+      await Zotero.Promise.delay(500);
+      assert.equal(titles(), "A,B,C");
+      assert.isFalse(headerButton(key)!.hasAttribute("active"));
+    } finally {
+      if (key) Zotero.ItemTreeManager.unregisterColumn(key);
+    }
+  });
+
   it("filters a view of several collections selected together", async function () {
     // Zotero 10 shows the items of all selected collections in one list. Set
     // the rows directly, as the pane does for a multi-selection.

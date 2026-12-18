@@ -165,14 +165,21 @@ class ColumnFilters {
     if (!this.viewRowIds.has(row.id) || row.isFeedsOrFeed?.()) {
       return undefined;
     }
+    // Only filters on columns that still exist count. Otherwise the view
+    // would stay in search mode, with every parent expanded, for nothing.
+    if (!this.activeFilters().length) return undefined;
     return this.predicate();
   }
 
-  private predicate(exceptDataKey?: string): ItemPredicate {
-    const active = [...this.filters].flatMap(([dataKey, filter]) => {
+  private activeFilters(exceptDataKey?: string) {
+    return [...this.filters].flatMap(([dataKey, filter]) => {
       const def = dataKey === exceptDataKey ? undefined : getColumnDef(dataKey);
       return def ? [{ def, filter }] : [];
     });
+  }
+
+  private predicate(exceptDataKey?: string): ItemPredicate {
+    const active = this.activeFilters(exceptDataKey);
     return (item) =>
       active.every(({ def, filter }) => matches(def, filter, item));
   }
@@ -212,6 +219,11 @@ class ColumnFilters {
     debugLog(
       `refresh view=${viewKey(getCurrentRows(this.pane))} filters=[${[...this.filters.keys()]}]`,
     );
+    // A plugin column (Tags Column) was removed: forget its filter, so that
+    // installing the plugin again doesn't silently filter the list.
+    for (const dataKey of [...this.filters.keys()]) {
+      if (!getColumnDef(dataKey)) this.filters.delete(dataKey);
+    }
     this.header.update();
     void this.panel.refresh();
   }
