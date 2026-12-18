@@ -1,6 +1,6 @@
 # Column Filters for Zotero
 
-[![CI](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml/badge.svg)](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml)
+[![CI](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml/badge.svg)](https://github.com/burakadeveci/zotero-column-filters/actions/workflows/ci.yml) [![Zotero 中文社区 · 已收录](https://zotero-chinese.com/badges/listed.svg)](https://zotero-chinese.com/plugins/)
 
 Excel-style filters in the column headers of the Zotero items list.
 
