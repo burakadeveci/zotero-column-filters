@@ -8,15 +8,15 @@ açıklamalarda.
 
 | Konu                      | Durum                                                                                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sürüm                     | 0.2.1 (`package.json`)                                                                                                                                                 |
+| Sürüm                     | 0.2.2 (`package.json`)                                                                                                                                                 |
 | ID                        | `column-filters@burakadeveci.github.io`                                                                                                                                |
 | Test edilen Zotero        | 10.0.10 (Linux, 16.12.2026). 0.2.0 **yalnızca Zotero 10** içindir (`strict_min_version: "10.0"`); 0.1.1, 9.0.6'da (Windows) test edilmişti.                            |
 | Testler                   | 15 test (`test/*.test.ts`), gerçek bir Zotero içinde koşar; 10.0.10'da 15/15                                                                                           |
 | Kullanıcının Zotero'sunda | Linux makinesinde (Zotero 10.0.10, `~/.zotero`) 0.2.0 kurulu ve etkin (16.12.2026). Windows makinesine henüz kurulmadı.                                                |
-| Yayın                     | v0.2.1, 16.12.2026'da GitHub Releases'ta yayınlandı (CI `release.yml`). `update.json` 'release' etiketinde; kurulu eklentiler güncellemeleri kendiliğinden alır.       |
+| Yayın                     | v0.2.2, 19.12.2026'da GitHub Releases'ta yayınlandı (CI `release.yml`). `update.json` 'release' etiketinde; kurulu eklentiler güncellemeleri kendiliğinden alır.       |
 | Depo                      | GitHub'da **herkese açık** (16.12.2026'dan beri): `burakadeveci/zotero-column-filters`                                                                                 |
 | CI                        | Her push'ta lint, build ve test; test üç ortamda: Linux + Zotero release, Linux + Zotero beta, Windows + Zotero release. 16.12.2026'da hepsi yeşil (Windows'ta 15/15). |
-| Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.1                                                                                         |
+| Kardeş depo               | [zotero-tags-column](https://github.com/burakadeveci/zotero-tags-column) 0.3.2                                                                                         |
 
 ## Geçmiş
 
@@ -52,7 +52,7 @@ açıklamalarda.
 - **19.12.2026:** Terminaldeki Claude Code ile uçtan uca test yapıldı: üretim
   `.xpi`'leri temiz bir deneme profiline Eklenti Yöneticisi'nden kuruldu,
   görünmez ekranda (`:99`) gerçek fare ve klavye olaylarıyla (XTest) denendi,
-  6000 öğelik kütüphanede hız ölçüldü (sonuçlar README'de). İki hata bulunup düzeltildi (`7860cbd`: Tags Column kaldırılınca onun sütunundaki süzgeç asılı kalıyordu; `c7d8172`: klavyeyle değer işaretlenince odak kayboluyordu), ikisine de düzeltme olmadan kırmızı olan test eklendi (17/17). 0.1.1'in fare düzeltmesi gerçek fareyle doğrulandı. Ayrıntılar ve ölçümler deponun dışındaki `logs/e2e-report.md` dosyasında.
+  6000 öğelik kütüphanede hız ölçüldü (sonuçlar README'de). İki hata bulunup düzeltildi (`7860cbd`: Tags Column kaldırılınca onun sütunundaki süzgeç asılı kalıyordu; `c7d8172`: klavyeyle değer işaretlenince odak kayboluyordu), ikisine de düzeltme olmadan kırmızı olan test eklendi (17/17); 0.2.2 olarak yayınlandı. 0.1.1'in fare düzeltmesi gerçek fareyle doğrulandı. Ayrıntılar ve ölçümler deponun dışındaki `logs/e2e-report.md` dosyasında.
 
 Asıl geliştirme sohbeti (16–17.09) Claude Code'un 30 günlük otomatik
 temizliğinde silindi. Geriye yalnızca kullanıcının kendi mesajları kaldı. Bu
